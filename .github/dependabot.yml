@@ -1,0 +1,19 @@
+# Development gems and workflow actions only. The sources compiled into the gem are pinned in extensions.yml, which
+# the Upstream Check workflow watches instead.
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      development:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
