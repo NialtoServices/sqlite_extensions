@@ -56,7 +56,7 @@ jobs:
 
       # A gem's first release goes through a pending trusted publisher, which needs the RubyGems.org ID of the account
       # that will own the gem, so the `rubygems` environment sets RUBYGEMS_OWNER_ID until then.
-      - uses: rubygems/configure-rubygems-credentials@v2
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
         with:
           owner: ${{ vars.RUBYGEMS_OWNER_ID }}
 
