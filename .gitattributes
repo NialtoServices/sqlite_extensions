@@ -1,0 +1,2 @@
+# Vendored files are checksummed in vendor/manifest.yml, so Git must never rewrite their line endings on checkout.
+/vendor/** -text

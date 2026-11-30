@@ -1,0 +1,106 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: bundle exec rubocop
+      - run: bundle exec rake vendor:verify
+
+  native:
+    name: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: arm64-darwin
+            runner: macos-15
+          - platform: x86_64-darwin
+            runner: macos-15-intel
+          - platform: x64-mingw-ucrt
+            runner: windows-2025
+          # Debian bullseye's glibc 2.31 is the oldest these gems support, since binaries only need the glibc they
+          # were built against or newer.
+          - platform: x86_64-linux-gnu
+            runner: ubuntu-24.04
+            image: ruby:3.4-bullseye
+          - platform: aarch64-linux-gnu
+            runner: ubuntu-24.04-arm
+            image: ruby:3.4-bullseye
+          - platform: x86_64-linux-musl
+            runner: ubuntu-24.04
+            image: ruby:3.4-alpine
+            packages: build-base
+          - platform: aarch64-linux-musl
+            runner: ubuntu-24.04-arm
+            image: ruby:3.4-alpine
+            packages: build-base
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        if: ${{ !matrix.image }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Build and test
+        if: ${{ !matrix.image }}
+        run: bundle exec rake spec native_gem
+
+      # JavaScript actions cannot run inside Alpine containers on ARM runners, so Linux builds run the container
+      # directly rather than as a job container.
+      - name: Build and test in ${{ matrix.image }}
+        if: ${{ matrix.image }}
+        run: |
+          docker run --rm --volume "$PWD:/work" --workdir /work '${{ matrix.image }}' sh -euc '
+            if [ -n "${{ matrix.packages }}" ]; then apk add --no-cache ${{ matrix.packages }} > /dev/null; fi
+            bundle install --jobs 4
+            bundle exec rake spec native_gem
+          '
+
+      - name: Check the gem is named for ${{ matrix.platform }}
+        run: ls pkg/sqlite_extensions-*-${{ matrix.platform }}.gem
+
+      - name: Install the gem and load every extension
+        if: ${{ !matrix.image }}
+        run: |
+          gem install sqlite3 --version '~> 2.10' --no-document
+          gem install --local pkg/*.gem --no-document
+          cd "$RUNNER_TEMP" && ruby "$GITHUB_WORKSPACE/.github/scripts/load_installed_gem.rb"
+
+      # A fresh container has no build tools, which proves the gem needs none.
+      - name: Install the gem in a fresh ${{ matrix.image }} and load every extension
+        if: ${{ matrix.image }}
+        run: |
+          docker run --rm --volume "$PWD:/work:ro" --workdir /tmp '${{ matrix.image }}' sh -euc '
+            gem install sqlite3 --version "~> 2.10" --no-document
+            gem install --local /work/pkg/*.gem --no-document
+            ruby /work/.github/scripts/load_installed_gem.rb
+          '
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gem-${{ matrix.platform }}
+          path: pkg/*.gem
+          if-no-files-found: error

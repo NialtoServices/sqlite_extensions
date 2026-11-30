@@ -1,0 +1,15 @@
+# Bundler
+/.bundle
+/vendor/bundle
+
+# RSpec
+/spec/examples.txt
+
+# Build Output
+/lib/sqlite_extensions/native/
+/pkg/
+/tmp/
+
+# YARD
+/.yardoc/
+/doc/

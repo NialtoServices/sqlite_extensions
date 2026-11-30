@@ -1,0 +1,377 @@
+# The catalogue of extensions this gem packages. The Rakefile builds from it, the Ruby module defines one constant per
+# entry from it, and the smoke specs test every entry in it.
+#
+# Every extension compiles against the headers from `release`, so a source that calls an SQLite API newer than that
+# release fails to build rather than crashing at load time. `rake vendor` refreshes vendor/ from the pins below, and
+# `rake vendor:verify` (run before every compile) fails if the vendored files or the `minimum_sqlite` values have
+# drifted from what the pins produce.
+
+release:
+  version: '3.54.1'
+  url: https://sqlite.org/2026/sqlite-src-3540100.zip
+  sha3_256: 877c6f4996ce7adb368686bce21638de9e3d91534832ad3d9d119037d1bc22ad
+
+# A commit in SQLite's official Git mirror, https://github.com/sqlite/sqlite. Only extensions with `from: trunk` use it.
+# `rake vendor:verify` refuses a trunk pin unless the source declares its own pre-1.0 version
+# (`#define X_VERSION "0.8"`) or the entry gives a `trunk_reason`, which is reserved for fixes to wrong results, crashes
+# and hangs that no release contains yet.
+trunk:
+  commit: 18d88a276c203d0f28f8bcbeeb53b1ee73616b5e
+
+# Third-party libraries compiled into the extensions that list them under `bundles`, so those binaries need nothing from
+# the system. `files` are vendored and `sources` compiled; `cflags` apply to the library and to the extensions using
+# it. Z_PREFIX renames zlib's symbols so the bundled copy never collides with a zlib already loaded into the process.
+bundled:
+  zlib:
+    version: '1.4'
+    url: https://zlib.net/zlib-1.4.tar.gz
+    sha256: 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+    sources: [adler32.c, compress.c, crc32.c, deflate.c, inffast.c, inflate.c, inftrees.c, trees.c, uncompr.c, zutil.c]
+    cflags: [-DZ_PREFIX]
+
+# Settings shared by every extension, followed by settings for one OS (`darwin`, `linux` or `mingw`) or one CPU
+# (`x86_64` or `aarch64`), which add to them.
+build:
+  cflags: [-O2, -DNDEBUG]
+  link: [m]
+  darwin:
+    cflags: [-mmacosx-version-min=11.0]
+  linux:
+    cflags: [-fPIC]
+  mingw:
+    # Without this the binaries would need libgcc's DLL, which a Ruby install does not necessarily ship.
+    ldflags: [-static-libgcc]
+
+# Each entry is keyed by the name of its source file, which is also the name of its binary. SQLite derives the entry
+# point from the binary's name, so renaming a binary can stop it from loading.
+#
+#   constant        The constant under SQLiteExtensions that exposes the extension.
+#   source          The source file's path within SQLite's source tree.
+#   companions      Other files from SQLite's source tree the source includes, taken from the same pin.
+#   from            `release` or `trunk`, selecting which pin above the source is taken from.
+#   trunk_reason    Why a source without its own pre-1.0 version is taken from trunk.
+#   minimum_sqlite  The oldest SQLite that provides every API function the extension calls, as
+#                   `rake vendor:verify` computes it.
+#   bundles         Libraries from `bundled` compiled into the extension.
+#   cflags, link    Compiler flags and system libraries added to those from `build`.
+#   <os>, <cpu>     `cflags`, `ldflags` and `link` added on that OS or CPU only. A CPU section may also give `objects`,
+#                   which compiles the source once per entry, each with its own extra flags, and links every object
+#                   into the one binary.
+#   smoke           Statements run in a fresh in-memory database after loading the extension: each `setup`
+#                   statement, then `sql`, whose first column of its first row must equal `expect`. `{directory}`
+#                   is replaced with the path of an empty temporary directory.
+extensions:
+  anycollseq:
+    constant: AnyCollSeq
+    source: ext/misc/anycollseq.c
+    from: release
+    minimum_sqlite: '3.7.16'
+    smoke:
+      setup:
+        - create table t(x text collate unknown_collation)
+        - insert into t values ('b'), ('a')
+      sql: select group_concat(x, ',') from (select x from t order by x)
+      expect: a,b
+
+  appendvfs:
+    constant: AppendVFS
+    source: ext/misc/appendvfs.c
+    from: trunk
+    trunk_reason: A failed registration leaves a dangling pointer that the next open dereferences.
+    minimum_sqlite: '3.7.16'
+    smoke:
+      setup:
+        - attach 'file:{directory}/appended.db?vfs=apndvfs' as appended
+        - create table appended.t(x)
+        - insert into appended.t values (42)
+      sql: select x from appended.t
+      expect: 42
+
+  base64:
+    constant: Base64
+    source: ext/misc/base64.c
+    from: trunk
+    trunk_reason: Decoding mishandles whitespace in the input.
+    minimum_sqlite: '3.8.7'
+    smoke:
+      sql: select cast(base64(base64(cast('Hello' as blob))) as text)
+      expect: Hello
+
+  base85:
+    constant: Base85
+    source: ext/misc/base85.c
+    from: release
+    minimum_sqlite: '3.8.7'
+    smoke:
+      sql: select cast(base85(base85(cast('Hello' as blob))) as text)
+      expect: Hello
+
+  cksumvfs:
+    constant: CksumVFS
+    source: ext/misc/cksumvfs.c
+    from: release
+    minimum_sqlite: '3.10.0'
+    smoke:
+      setup:
+        - attach 'file:{directory}/checksummed.db?vfs=cksmvfs' as checksummed
+        - create table checksummed.t(x)
+        - insert into checksummed.t values (1)
+      sql: select x from checksummed.t
+      expect: 1
+
+  completion:
+    constant: Completion
+    source: ext/misc/completion.c
+    from: release
+    minimum_sqlite: '3.24.0'
+    smoke:
+      sql: select count(*) from completion('sel') where candidate = 'SELECT'
+      expect: 1
+
+  compress:
+    constant: Compress
+    source: ext/misc/compress.c
+    from: release
+    minimum_sqlite: '3.8.7'
+    bundles: [zlib]
+    smoke:
+      sql: select cast(uncompress(compress('hello hello hello')) as text)
+      expect: hello hello hello
+
+  csv:
+    constant: CSV
+    source: ext/misc/csv.c
+    from: release
+    minimum_sqlite: '3.24.0'
+    smoke:
+      setup:
+        - "create virtual table temp.people using csv(data='name,age\nAda,36', header=true)"
+      sql: select name from temp.people where age = '36'
+      expect: Ada
+
+  decimal:
+    constant: Decimal
+    source: ext/misc/decimal.c
+    from: trunk
+    trunk_reason: decimal_cmp() and the decimal collation compare wrongly, and NULL arguments are mishandled.
+    minimum_sqlite: '3.25.0'
+    smoke:
+      sql: select decimal_add('0.1', '0.2')
+      expect: '0.3'
+
+  eval:
+    constant: Eval
+    source: ext/misc/eval.c
+    from: release
+    minimum_sqlite: '3.44.0'
+    smoke:
+      sql: select eval('select 6 * 7')
+      expect: '42'
+
+  fileio:
+    constant: FileIO
+    source: ext/misc/fileio.c
+    companions: [ext/misc/windirent.h]
+    from: trunk
+    trunk_reason: fsdir() mishandles unreasonable LEVEL constraints.
+    minimum_sqlite: '3.8.7'
+    # Under MinGW, fileio.c relies on its host (SQLite's shell) to have included these headers already, and windirent.h
+    # only covers MSVC, so they are included here. S_ISLNK is 0 on Windows, as windirent.h defines it for MSVC.
+    mingw:
+      cflags: [-include, windows.h, -include, stdlib.h, -include, dirent.h, -DS_ISLNK(m)=0]
+    smoke:
+      setup:
+        - select writefile('{directory}/note.txt', 'hello')
+      sql: select cast(readfile('{directory}/note.txt') as text)
+      expect: hello
+
+  fossildelta:
+    constant: FossilDelta
+    source: ext/misc/fossildelta.c
+    from: trunk
+    trunk_reason: A signed integer overflow, and pointer arithmetic in delta_parse() that is not portable.
+    minimum_sqlite: '3.8.7'
+    smoke:
+      sql: select cast(delta_apply('hello world', delta_create('hello world', 'hello there')) as text)
+      expect: hello there
+
+  ieee754:
+    constant: IEEE754
+    source: ext/misc/ieee754.c
+    from: release
+    minimum_sqlite: '3.7.16'
+    smoke:
+      sql: select ieee754(2.5)
+      expect: ieee754(5,-1)
+
+  nextchar:
+    constant: NextChar
+    source: ext/misc/nextchar.c
+    from: trunk
+    trunk_reason: A possible infinite loop with the NOCASE collation.
+    minimum_sqlite: '3.8.7'
+    smoke:
+      setup:
+        - create table vocabulary(word text)
+        - insert into vocabulary values ('apple'), ('apricot'), ('banana')
+      sql: select next_char('ap', 'vocabulary', 'word')
+      expect: pr
+
+  percentile:
+    constant: Percentile
+    source: ext/misc/percentile.c
+    from: release
+    minimum_sqlite: '3.25.0'
+    smoke:
+      sql: select percentile(value, 50) from (select 1 as value union all select 2 union all select 3)
+      expect: 2.0
+
+  prefixes:
+    constant: Prefixes
+    source: ext/misc/prefixes.c
+    from: release
+    minimum_sqlite: '3.8.7'
+    smoke:
+      sql: select group_concat(prefix, ',') from prefixes('abc')
+      expect: abc,ab,a,
+
+  regexp:
+    constant: Regexp
+    source: ext/misc/regexp.c
+    from: trunk
+    trunk_reason: '"^" and "$" match wrongly, and "|" binds less tightly than "^".'
+    minimum_sqlite: '3.8.7'
+    smoke:
+      sql: select 'sqlite' regexp '^s[a-z]+e$'
+      expect: 1
+
+  series:
+    constant: Series
+    source: ext/misc/series.c
+    from: trunk
+    trunk_reason: generate_series() returns wrong results for some ORDER BY and comparison constraints.
+    minimum_sqlite: '3.8.7'
+    smoke:
+      sql: select group_concat(value, ',') from generate_series(1, 3)
+      expect: '1,2,3'
+
+  sha1:
+    constant: SHA1
+    source: ext/misc/sha1.c
+    from: release
+    minimum_sqlite: '3.44.0'
+    smoke:
+      sql: select sha1('abc')
+      expect: a9993e364706816aba3e25717850c26c9cd0d89d
+
+  shathree:
+    constant: SHA3
+    source: ext/misc/shathree.c
+    from: release
+    minimum_sqlite: '3.44.0'
+    smoke:
+      sql: select hex(sha3('abc'))
+      expect: 3A985DA74FE225B2045C172D6BD390BD855F086E3E9D525B46BFE24511431532
+
+  spellfix:
+    constant: Spellfix
+    source: ext/misc/spellfix.c
+    from: release
+    minimum_sqlite: '3.8.7'
+    smoke:
+      setup:
+        - create virtual table words using spellfix1
+        - insert into words(word) values ('kitten'), ('mitten')
+      sql: select word from words where word match 'kiten' and top = 1
+      expect: kitten
+
+  sqlar:
+    constant: SQLAR
+    source: ext/misc/sqlar.c
+    from: release
+    minimum_sqlite: '3.8.7'
+    bundles: [zlib]
+    smoke:
+      sql: select length(sqlar_uncompress(sqlar_compress(zeroblob(1000)), 1000))
+      expect: 1000
+
+  totype:
+    constant: ToType
+    source: ext/misc/totype.c
+    from: release
+    minimum_sqlite: '3.7.16'
+    smoke:
+      sql: select tointeger('42')
+      expect: 42
+
+  uint:
+    constant: UInt
+    source: ext/misc/uint.c
+    from: release
+    minimum_sqlite: '3.7.16'
+    smoke:
+      sql: >-
+        select group_concat(name, ',')
+        from (select column1 as name from (values ('file10'), ('file9')) order by name collate uint)
+      expect: file9,file10
+
+  unionvtab:
+    constant: UnionVTab
+    source: ext/misc/unionvtab.c
+    from: release
+    minimum_sqlite: '3.8.7'
+    smoke:
+      setup:
+        - create table first(a)
+        - insert into first(rowid, a) values (1, 1)
+        - create virtual table temp.everything using unionvtab("select 'main', 'first', 1, 10")
+      sql: select count(*) from temp.everything
+      expect: 1
+
+  uuid:
+    constant: UUID
+    source: ext/misc/uuid.c
+    from: release
+    minimum_sqlite: '3.7.16'
+    smoke:
+      sql: select uuid_str(uuid_blob('A0EEBC99-9C0B-4EF8-BB6D-6BB9BD380A11'))
+      expect: a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11
+
+  vec1:
+    constant: Vec1
+    source: ext/vec1/vec1.c
+    from: trunk
+    minimum_sqlite: '3.38.0'
+    # vec1 depends on the unrolling and inlining that -O3 provides.
+    cflags: [-O3]
+    linux:
+      link: [pthread]
+    # Upstream's own build on x86_64: a scalar and an AVX2 object in one binary, which picks one at load time by
+    # checking the CPU, so the binary also works on CPUs without AVX2.
+    x86_64:
+      objects:
+        - [-DVEC1SIMD=SCALAR]
+        - [-DVEC1SIMD=AVX2, -mavx2, -mfma]
+    smoke:
+      sql: select vec1_cos_distance(vec1_from_json('[1,0,0,0]'), vec1_from_json('[0,1,0,0]'))
+      expect: 1.0
+
+  zipfile:
+    constant: ZipFile
+    source: ext/misc/zipfile.c
+    from: trunk
+    trunk_reason: Several fixes, including an unbounded number of archive entries being processed.
+    minimum_sqlite: '3.20.0'
+    bundles: [zlib]
+    smoke:
+      sql: select count(*) from zipfile((select zipfile('hello.txt', 'hello')))
+      expect: 1
+
+  zorder:
+    constant: ZOrder
+    source: ext/misc/zorder.c
+    from: release
+    minimum_sqlite: '3.7.16'
+    smoke:
+      sql: select unzorder(zorder(3, 5), 2, 1)
+      expect: 5

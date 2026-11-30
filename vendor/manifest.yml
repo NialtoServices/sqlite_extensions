@@ -1,0 +1,184 @@
+# Written by `rake vendor` from extensions.yml; do not edit by hand.
+---
+release: 3.54.1
+trunk_commit: 18d88a276c203d0f28f8bcbeeb53b1ee73616b5e
+bundled:
+  zlib: '1.4'
+files:
+  sqlite/sqlite3.h:
+    from: release
+    sha256: d6c84557261893439b341d2e6c35187ae3ea24fbfd843ad94616f72d89242b8c
+  sqlite/sqlite3ext.h:
+    from: release
+    sha256: 48963abfefb41ac329ef9d706acb5eadba952a99a748285c9ded6b5e0942721b
+  sqlite/ext/misc/anycollseq.c:
+    from: release
+    sha256: b2830a264282ba361db7de8f8da797f8d5eaf38b47006f9f85b3ba887a043fd0
+  sqlite/ext/misc/appendvfs.c:
+    from: trunk
+    sha256: e2f929881ed45320655127110e9f97b452e0f9116f0ce0e7d257b9a6423496b1
+  sqlite/ext/misc/base64.c:
+    from: trunk
+    sha256: 3ecff7fffec034fc9e3dc8b40ada266657b5cde4db8cc222b43ba4a3844d4ce3
+  sqlite/ext/misc/base85.c:
+    from: release
+    sha256: ed4123e73b08874258b74c45dc24fffb224f9da12111e0b946b303e9a8cbc675
+  sqlite/ext/misc/cksumvfs.c:
+    from: release
+    sha256: 8eb06cacc9ac88b6365a5f3d5aeee3cea56ea75c9484579ae039949cc8b1c481
+  sqlite/ext/misc/completion.c:
+    from: release
+    sha256: 43723a837902bb05131e4af953decbd1b55236459b1bd13d034980d9d12aca65
+  sqlite/ext/misc/compress.c:
+    from: release
+    sha256: bd4edd2aeb7abf1e886168cb005f0c947de372f1c77974dbd0a2e36b3cbb1a46
+  sqlite/ext/misc/csv.c:
+    from: release
+    sha256: f0625fece30b7ded92d783ea72d7d24f77a3c230a98d237c7eb31ce0ccecf56d
+  sqlite/ext/misc/decimal.c:
+    from: trunk
+    sha256: cf47248c535fa76e24f87f4b92a51dc034f4113cc7677adf20413dc0c97ded01
+  sqlite/ext/misc/eval.c:
+    from: release
+    sha256: 872443ace9919ba9414c392baf0bab0df99e0a09856e4842b770f0d0439e0e1b
+  sqlite/ext/misc/fileio.c:
+    from: trunk
+    sha256: 92a55e83aea5b8ec48567c89f2cbb98742bdf327283fb7392cf042d93d84d617
+  sqlite/ext/misc/windirent.h:
+    from: trunk
+    sha256: 7e61b433d62337d2af56ef39a7f659c54bb0cfa4a605dc3c18cf2c5397dbd501
+  sqlite/ext/misc/fossildelta.c:
+    from: trunk
+    sha256: 8f5442ff9f0b8f8b17d68db8750ff7ba39a3299b884a80372d5c665b8f411e0d
+  sqlite/ext/misc/ieee754.c:
+    from: release
+    sha256: 3590427a41bdf476b119c77ae85a179785b0e9c548fd543ae084422b3ff043b5
+  sqlite/ext/misc/nextchar.c:
+    from: trunk
+    sha256: b6fbfc9c2e23227033cdf72c8f3f8ebcaba94a67397ac82cc4d779a5a81c700e
+  sqlite/ext/misc/percentile.c:
+    from: release
+    sha256: 51d30636240260d5cb955bc822d25ca5626ea80a65f9fdbe99323aa7ad2a4516
+  sqlite/ext/misc/prefixes.c:
+    from: release
+    sha256: 8e84694fb1de3cef2f755f4aad43490bd66d08a46844af588368d286a5e5294d
+  sqlite/ext/misc/regexp.c:
+    from: trunk
+    sha256: dcd85f475ece8e3f0bb3914e6092f609ee1757cb2fcad882f9a87d196531da7a
+  sqlite/ext/misc/series.c:
+    from: trunk
+    sha256: b11125cff84a747afa17191391006a7a16016acc6ac286827cdc777899914c67
+  sqlite/ext/misc/sha1.c:
+    from: release
+    sha256: b1dde7d5bf3a316e0361ef4b90f6774fbf93c9938b70a5a1198a2a63c5581d6d
+  sqlite/ext/misc/shathree.c:
+    from: release
+    sha256: 13333eb610aff224b646e4fa0243b5206efe55c28c4cd3b0346b7ad81ca22d20
+  sqlite/ext/misc/spellfix.c:
+    from: release
+    sha256: b961fe17a2fe7082a4a8c7a2676d16ea5450a9021b8b604ff446267312652c51
+  sqlite/ext/misc/sqlar.c:
+    from: release
+    sha256: af8e7e9c56981cf840e133b75b712ba5b2549f50990b48e2618a3fd1f4a0b9f4
+  sqlite/ext/misc/totype.c:
+    from: release
+    sha256: 9e192376666049b41ef850d1841eb22efcb4e6849f4247959f237d5dede55c5f
+  sqlite/ext/misc/uint.c:
+    from: release
+    sha256: f30401ca32ed58efad924d31d92bf9e163d3c3214756d60cbc09bcf6b8220c37
+  sqlite/ext/misc/unionvtab.c:
+    from: release
+    sha256: 3c67d03003205cfe777487b99b43ce5a916f8be9ddf5cc5ed2e9dea160f717e9
+  sqlite/ext/misc/uuid.c:
+    from: release
+    sha256: dea76194df025775b442df0a7539a4f12b75cab92418f5f6dcddfe3d2d262a51
+  sqlite/ext/vec1/vec1.c:
+    from: trunk
+    sha256: 2fdaf637bf06639780f4c26ee165dbdbaa50849362f87d86e8388537567a2701
+  sqlite/ext/misc/zipfile.c:
+    from: trunk
+    sha256: 64a30c68f209125383d3baf52029813e39df429e64fe69b7ab3cecaaca147760
+  sqlite/ext/misc/zorder.c:
+    from: release
+    sha256: 2d4687cdbc6f54b6325594f11e7e41af06ff6b649801c1ba6ffa2c570380cc1d
+  zlib/LICENSE:
+    from: zlib
+    sha256: e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2
+  zlib/adler32.c:
+    from: zlib
+    sha256: 9cd1443a24ff2a3053961695bd432035c58347386a420d3388232376ebabe211
+  zlib/compress.c:
+    from: zlib
+    sha256: 5366b48da2beadd0bde7f476ed3b0adcf31a3b7f8ad6b616b32d5212cdca0980
+  zlib/crc32.c:
+    from: zlib
+    sha256: dd941a0a499a27517e3be0624c2e0dc683f0591bf29dd1ed54e65443cb19beb6
+  zlib/crc32.h:
+    from: zlib
+    sha256: 9a2223575183ac2ee8a247f20bf3ac066e8bd0140369556bdbdffc777435749e
+  zlib/deflate.c:
+    from: zlib
+    sha256: f1d7780041bb7821cd6ddb3b95ae033b5e3b83cdb67c708973245932e42a316d
+  zlib/deflate.h:
+    from: zlib
+    sha256: 21f4ea0973dab272fb26e93305ccf8628c8dc07e6c5df09a9861825b1920ba5d
+  zlib/gzclose.c:
+    from: zlib
+    sha256: 35ea6e991a63095f797d8c4cc25817fac7a7155c2ba7dcdbbf648f7871c7ea40
+  zlib/gzguts.h:
+    from: zlib
+    sha256: db92f0a13ed8aeb65ca081dc761989259bfd6b71f296c532402f78e1a8051994
+  zlib/gzlib.c:
+    from: zlib
+    sha256: 3ed01fe88f649045aa5a4ab7fb84e77e2ea9475dd7411c85cc095c9d6f17c17c
+  zlib/gzread.c:
+    from: zlib
+    sha256: 9426fdc3394beba82df4375a22a2999ac37dfad1c6f20f590f8e9b9c61468c65
+  zlib/gzwrite.c:
+    from: zlib
+    sha256: e57621b7fffbc1909401acad13bef42adb5debee24a4c356a246f6b480e2db02
+  zlib/infback.c:
+    from: zlib
+    sha256: 9f05ca3bfe4e27e9b08418fd02eeb48d63daefd7d2d90c80f7dca5e3b5c305d6
+  zlib/inffast.c:
+    from: zlib
+    sha256: f96787a11bb7131ffd2221fb40db27f6a5a1dfb12f59c0bc388807010749c34a
+  zlib/inffast.h:
+    from: zlib
+    sha256: 05cc5dc9ff1da7b8b52a4bd8bda0d8a5c236a2f39efe84b941516ea13857e6c5
+  zlib/inffixed.h:
+    from: zlib
+    sha256: fd7c4b1dbdacb283421d0675744aaecda44e840e183b5131448bac94564f6adb
+  zlib/inflate.c:
+    from: zlib
+    sha256: c91ab7595ba8ef11030af76a614fc3138d0ec4cf995f171a9f435e19b1e6d7bc
+  zlib/inflate.h:
+    from: zlib
+    sha256: 7c58a1d5b5bd553493d58431c4dac031f99fb4b6c9890cc11ceab22d08e6bc2e
+  zlib/inftrees.c:
+    from: zlib
+    sha256: 7ab9c04acc2e9888c8c1fddefc730a850f69a3d80a7a702433a35383e36efa9c
+  zlib/inftrees.h:
+    from: zlib
+    sha256: 97897f41e5d55b426b106c230111e99fec44cd5197a71e6a3750d2e7e17b16bc
+  zlib/trees.c:
+    from: zlib
+    sha256: 8807b9f4075fd7f0322361359bfd5001e2c3430a7f17aede8ae26c642892d5f8
+  zlib/trees.h:
+    from: zlib
+    sha256: bb0a9d3ca88ee00c81adb7c636e73b97085f6ef1b52d6d58edbe2b6dc3adeb4d
+  zlib/uncompr.c:
+    from: zlib
+    sha256: 169973717526c615531592fb8b6f896eb60df731c2132bb8615f504479a35538
+  zlib/zconf.h:
+    from: zlib
+    sha256: 1e91041e94e3f13a12b770be849c4c674e37caddf94e37acddf853bb54a09adf
+  zlib/zlib.h:
+    from: zlib
+    sha256: 2c404dcaa08709c2a129aea18f3dad4fb5acc5cb52ef12b6223bf8e78c195801
+  zlib/zutil.c:
+    from: zlib
+    sha256: c195fe0ff472545b231542ab6a633a97117710cea64f98c5d468775ed89eff55
+  zlib/zutil.h:
+    from: zlib
+    sha256: a12243cc6d338ffad0c8e3500fbc05bc7fdcdc25a469393b1c2f7e5df307fff3
