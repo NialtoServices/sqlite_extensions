@@ -15,11 +15,16 @@ Gem::Specification.new do |spec|
   spec.homepage = 'https://github.com/NialtoServices/sqlite_extensions'
   spec.license = 'MIT'
 
-  # Only platform gems are published, and `rake native_gem` adds that platform's compiled binaries to this list.
+  # `rake native_gem` adds that platform's compiled binaries to this list. `rake ruby_gem` builds the gem as it
+  # stands, with none, for platforms that have no platform gem.
   spec.files = Dir['lib/**/*.rb', 'extensions.yml', 'LICENSE', 'README.md']
   spec.require_paths = ['lib']
 
   spec.required_ruby_version = '>= 3.1.0'
+
+  # RubyGems 3.3.22 is the first to match `-gnu` and `-musl` Linux gems, so an older one would pass over the Linux
+  # platform gems and install the gem without binaries.
+  spec.required_rubygems_version = '>= 3.3.22'
 
   spec.metadata['rubygems_mfa_required'] = 'true'
   spec.metadata['yard.run'] = 'yri'

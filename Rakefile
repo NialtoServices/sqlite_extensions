@@ -41,16 +41,29 @@ end
 Rake::Task[:spec].enhance([:compile])
 Rake::Task[:smoke].enhance([:compile])
 
-desc 'Build the gem for this machine, with its compiled binaries, into pkg/'
-task native_gem: :compile do
-  require 'rubygems/package'
+gem_specification = -> { Gem::Specification.load('sqlite_extensions.gemspec') }
 
-  specification = Gem::Specification.load('sqlite_extensions.gemspec')
-  specification.platform = Build::Host.gem_platform
-  specification.files += binaries.map { |path| path.delete_prefix("#{__dir__}/") }
+package_gem = lambda do |specification|
+  require 'rubygems/package'
 
   FileUtils.mkdir_p('pkg')
   FileUtils.mv(Gem::Package.build(specification), 'pkg')
+end
+
+desc 'Build the gem for this machine, with its compiled binaries, into pkg/'
+task native_gem: :compile do
+  specification = gem_specification.call
+  specification.platform = Build::Host.gem_platform
+  specification.files += binaries.map { |path| path.delete_prefix("#{__dir__}/") }
+
+  package_gem.call(specification)
+end
+
+# Bundler and RubyGems fall back to this gem on a platform with no platform gem, so a Gemfile always resolves, and
+# each extension's `#to_path` raises SQLiteExtensions::UnsupportedPlatform there instead.
+desc 'Build the gem without binaries, for platforms with no platform gem, into pkg/'
+task :ruby_gem do
+  package_gem.call(gem_specification.call)
 end
 
 task default: :spec

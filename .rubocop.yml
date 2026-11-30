@@ -31,6 +31,9 @@ Metrics/ClassLength:
 Metrics/MethodLength:
   Max: 50
 
+Naming/RescuedExceptionsVariableName:
+  PreferredName: error
+
 RSpec/ExampleLength:
   Max: 20
 

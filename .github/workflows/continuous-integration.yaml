@@ -22,6 +22,31 @@ jobs:
       - run: bundle exec rubocop
       - run: bundle exec rake vendor:verify
 
+  ruby:
+    name: ruby
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Build the gem without binaries
+        run: bundle exec rake ruby_gem
+
+      - name: Install the gem and check every extension reports an unsupported platform
+        run: |
+          gem install sqlite3 --version '~> 2.10' --no-document
+          gem install --local pkg/sqlite_extensions-*.gem --no-document
+          cd "$RUNNER_TEMP" && ruby "$GITHUB_WORKSPACE/.github/scripts/check_ruby_gem.rb"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gem-ruby
+          path: pkg/*.gem
+          if-no-files-found: error
+
   native:
     name: ${{ matrix.platform }}
     strategy:

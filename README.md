@@ -159,6 +159,10 @@ binary for the current platform.
 | `arm-linux-musl`     | 32-bit ARMv7 Linux with musl (see below)               |
 | `x64-mingw-ucrt`     | 64-bit Windows with RubyInstaller 3.1 or newer         |
 
+On any other platform the gem still installs, so a Gemfile shared with such a machine still resolves, but it carries no
+binaries there, and `#to_path` raises `SQLiteExtensions::UnsupportedPlatform`. Choosing the right platform gem needs
+RubyGems 3.3.22 or newer, which the gem requires.
+
 The 32-bit ARM builds need an ARMv7 processor with hardware floating point, so they run on a Raspberry Pi 2 or newer
 but not on an original Raspberry Pi or Pi Zero, which are ARMv6.
 
