@@ -39,17 +39,41 @@ jobs:
           - platform: x86_64-linux-gnu
             runner: ubuntu-24.04
             image: ruby:3.4-bullseye
+            docker-platform: linux/amd64
           - platform: aarch64-linux-gnu
             runner: ubuntu-24.04-arm
             image: ruby:3.4-bullseye
+            docker-platform: linux/arm64
+          - platform: x86-linux-gnu
+            runner: ubuntu-24.04
+            image: ruby:3.4-bullseye
+            docker-platform: linux/386
+          - platform: arm-linux-gnu
+            runner: ubuntu-24.04
+            image: ruby:3.4-bullseye
+            docker-platform: linux/arm/v7
+            emulated: true
           - platform: x86_64-linux-musl
             runner: ubuntu-24.04
             image: ruby:3.4-alpine
+            docker-platform: linux/amd64
             packages: build-base
           - platform: aarch64-linux-musl
             runner: ubuntu-24.04-arm
             image: ruby:3.4-alpine
+            docker-platform: linux/arm64
             packages: build-base
+          - platform: x86-linux-musl
+            runner: ubuntu-24.04
+            image: ruby:3.4-alpine
+            docker-platform: linux/386
+            packages: build-base
+          - platform: arm-linux-musl
+            runner: ubuntu-24.04
+            image: ruby:3.4-alpine
+            docker-platform: linux/arm/v7
+            packages: build-base
+            emulated: true
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -68,12 +92,20 @@ jobs:
         if: ${{ !matrix.image }}
         run: bundle exec rake spec native_gem
 
+      # GitHub has no 32-bit ARM runners, so those builds run under QEMU. 32-bit x86 runs natively on x86_64.
+      - name: Set up QEMU
+        if: ${{ matrix.emulated }}
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm
+
       # JavaScript actions cannot run inside Alpine containers on ARM runners, so Linux builds run the container
       # directly rather than as a job container.
-      - name: Build and test in ${{ matrix.image }}
+      - name: Build and test in ${{ matrix.image }} (${{ matrix.docker-platform }})
         if: ${{ matrix.image }}
         run: |
-          docker run --rm --volume "$PWD:/work" --workdir /work '${{ matrix.image }}' sh -euc '
+          docker run --rm --platform '${{ matrix.docker-platform }}' --volume "$PWD:/work" --workdir /work \
+            '${{ matrix.image }}' sh -euc '
             if [ -n "${{ matrix.packages }}" ]; then apk add --no-cache ${{ matrix.packages }} > /dev/null; fi
             bundle install --jobs 4
             bundle exec rake spec native_gem
@@ -90,10 +122,11 @@ jobs:
           cd "$RUNNER_TEMP" && ruby "$GITHUB_WORKSPACE/.github/scripts/load_installed_gem.rb"
 
       # A fresh container has no build tools, which proves the gem needs none.
-      - name: Install the gem in a fresh ${{ matrix.image }} and load every extension
+      - name: Install the gem in a fresh ${{ matrix.image }} (${{ matrix.docker-platform }}) and load every extension
         if: ${{ matrix.image }}
         run: |
-          docker run --rm --volume "$PWD:/work:ro" --workdir /tmp '${{ matrix.image }}' sh -euc '
+          docker run --rm --platform '${{ matrix.docker-platform }}' --volume "$PWD:/work:ro" --workdir /tmp \
+            '${{ matrix.image }}' sh -euc '
             gem install sqlite3 --version "~> 2.10" --no-document
             gem install --local /work/pkg/*.gem --no-document
             ruby /work/.github/scripts/load_installed_gem.rb

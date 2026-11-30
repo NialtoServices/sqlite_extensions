@@ -145,15 +145,22 @@ binary for the current platform.
 
 ## Platforms
 
-| Platform             | Runs on                                        |
-|----------------------|------------------------------------------------|
-| `arm64-darwin`       | macOS 11 or newer on Apple silicon             |
-| `x86_64-darwin`      | macOS 11 or newer on Intel                     |
-| `x86_64-linux-gnu`   | x86_64 Linux with glibc 2.14 or newer          |
-| `aarch64-linux-gnu`  | ARM64 Linux with glibc 2.17 or newer           |
-| `x86_64-linux-musl`  | x86_64 Linux with musl, such as Alpine         |
-| `aarch64-linux-musl` | ARM64 Linux with musl, such as Alpine          |
-| `x64-mingw-ucrt`     | 64-bit Windows with RubyInstaller 3.1 or newer |
+| Platform             | Runs on                                                |
+|----------------------|--------------------------------------------------------|
+| `arm64-darwin`       | macOS 11 or newer on Apple silicon                     |
+| `x86_64-darwin`      | macOS 11 or newer on Intel                             |
+| `x86_64-linux-gnu`   | x86_64 Linux with glibc 2.14 or newer                  |
+| `aarch64-linux-gnu`  | ARM64 Linux with glibc 2.17 or newer                   |
+| `x86-linux-gnu`      | 32-bit x86 Linux with glibc 2.3.2 or newer             |
+| `arm-linux-gnu`      | 32-bit ARMv7 Linux with glibc 2.4 or newer (see below) |
+| `x86_64-linux-musl`  | x86_64 Linux with musl, such as Alpine                 |
+| `aarch64-linux-musl` | ARM64 Linux with musl, such as Alpine                  |
+| `x86-linux-musl`     | 32-bit x86 Linux with musl                             |
+| `arm-linux-musl`     | 32-bit ARMv7 Linux with musl (see below)               |
+| `x64-mingw-ucrt`     | 64-bit Windows with RubyInstaller 3.1 or newer         |
+
+The 32-bit ARM builds need an ARMv7 processor with hardware floating point, so they run on a Raspberry Pi 2 or newer
+but not on an original Raspberry Pi or Pi Zero, which are ARMv6.
 
 On x86_64, vec1 contains both a plain build and an AVX2 build, and picks one when it loads by checking the CPU, so it
 runs on processors without AVX2. `Compress`, `SQLAR` and `ZipFile` have zlib compiled in, so they need nothing from the
@@ -201,8 +208,9 @@ release contains yet; either may be pinned to a commit on SQLite's trunk instead
 before every compile, checks the vendored files against these pins and rules and checks each recorded minimum SQLite
 version against the API functions the source calls.
 
-Continuous integration builds and tests the gem natively on every platform above, installs each platform gem into a
-clean environment and loads every extension from it, and keeps the gems as workflow artifacts.
+Continuous integration builds and tests the gem on every platform above, natively apart from 32-bit ARM, which runs
+under emulation. It installs each platform gem into a clean environment, loads every extension from it, and keeps the
+gems as workflow artifacts.
 
 ## Licence
 
