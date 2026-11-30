@@ -1,0 +1,23 @@
+# Prepares the environment Copilot's coding agent works in, before the agent's firewall comes up. GitHub only looks for
+# this exact file name and job name, hence `.yml` here and `.yaml` for the other workflows. Running it when this file
+# changes checks that it still works.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true

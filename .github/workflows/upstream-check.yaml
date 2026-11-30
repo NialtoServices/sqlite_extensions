@@ -1,0 +1,54 @@
+name: Upstream Check
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check upstream
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - name: Compare the pins with upstream
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ruby .github/scripts/check_upstream.rb > "$RUNNER_TEMP/upstream.md"
+
+      # One open issue at a time, updated as upstream moves. A change that an issue has already reported, open or
+      # closed, is never reported again, so closing an issue without acting on it dismisses that change.
+      - name: Open or update the upstream issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          report="$RUNNER_TEMP/upstream.md"
+          if [ ! -s "$report" ]; then
+            echo 'Every pin matches upstream.'
+            exit 0
+          fi
+
+          fingerprint=$(grep -o 'upstream-fingerprint: [0-9a-f]*' "$report")
+          if gh issue list --label upstream --state all --limit 100 --json body --jq '.[].body' |
+            grep -qF "$fingerprint"; then
+            echo 'An issue has already reported these upstream changes.'
+            exit 0
+          fi
+
+          gh label create upstream --color 0e8a16 --force \
+            --description 'Upstream sources have moved past the pins in extensions.yml'
+          open_issue=$(gh issue list --label upstream --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$open_issue" ]; then
+            gh issue edit "$open_issue" --body-file "$report"
+            gh issue comment "$open_issue" --body 'Upstream has moved again, so the description now lists everything up to this check.'
+          else
+            gh issue create --title 'Move the pinned sources forward to upstream' --label upstream --body-file "$report"
+          fi

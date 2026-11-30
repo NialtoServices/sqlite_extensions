@@ -216,6 +216,9 @@ Continuous integration builds and tests the gem on every platform above, nativel
 under emulation. It installs each platform gem into a clean environment, loads every extension from it, and keeps the
 gems as workflow artifacts.
 
+Each week, the Upstream Check workflow compares the pins with upstream and opens an issue when SQLite, its trunk or zlib
+has moved on. [docs/maintenance.md](docs/maintenance.md) describes how to move the pins forward.
+
 ## Licence
 
 This gem's own code is released under the [MIT License](LICENSE). The SQLite source code it compiles, in
