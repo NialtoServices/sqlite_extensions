@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+  # The Release workflow runs this to build the gems it publishes.
+  workflow_call:
+
 permissions:
   contents: read
 
